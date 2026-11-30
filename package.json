@@ -1,0 +1,66 @@
+{
+  "name": "@cloakui/astro-primitives",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Astro image and navigation adapters for CloakUI React primitives.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./image-services": {
+      "types": "./dist/image-services.d.ts",
+      "import": "./dist/image-services.js"
+    },
+    "./image": {
+      "types": "./dist/image.d.ts",
+      "import": "./dist/image.js"
+    },
+    "./dynamic": {
+      "types": "./dist/dynamic.d.ts",
+      "import": "./dist/dynamic.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.ts",
+      "import": "./dist/navigation.js"
+    },
+    "./link": {
+      "types": "./dist/link.d.ts",
+      "import": "./dist/link.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "@cloakui/react-primitives": ">=0.3.4 <1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "typescript": "7.0.2",
+    "oxfmt": "0.71.0",
+    "@cloakui/react-primitives": "workspace:*"
+  },
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cloak-labs/cloakui-astro-primitives.git"
+  },
+  "homepage": "https://github.com/cloak-labs/cloakui-astro-primitives#readme",
+  "bugs": {
+    "url": "https://github.com/cloak-labs/cloakui-astro-primitives/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ]
+}
