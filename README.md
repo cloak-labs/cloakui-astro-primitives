@@ -25,8 +25,12 @@ export const { Image } = createImageAdapter({
 });
 ```
 
+With Astro prefetch enabled in `astro.config`, `<Link prefetch>` prefetches an internal link when it enters the viewport and `prefetch={false}` opts out. An omitted prop keeps Astro’s configured default. Navigation follows the anchor’s normal document and history behavior.
+
+The image adapter shares deferred carousel media and the no-JavaScript fallback with the Next.js primitive. It accepts `placeholder="blur"` with `blurDataURL`, explicit data-image placeholders, a forwarded image ref, and native load and error callbacks.
+
 Pass the public pathname to `PathnameContext.Provider` when server-rendering a navigation island. The hooks use the browser location after hydration and respond to browser navigation and Astro page-load events.
 
 When consuming the workspace source or packed adapters, include the CloakUI packages in Vite’s SSR `noExternal` setting. Their shared styles and utilities use extensionless module imports that Vite resolves during the Astro build.
 
-Build with `pnpm build` in a checkout with the sibling `@cloakui/react-primitives` workspace package. The shared `ImageFrame` export is required for the image adapter. [CloakUI React primitives](https://github.com/cloak-labs/cloakui-react-primitives/pull/1)
+Build with `pnpm build` in a checkout with the sibling `@cloakui/react-primitives` workspace package. The image adapter uses the shared `ImageFrame` and `DeferredImage` exports in React primitives 0.3.4. [CloakUI React primitives](https://github.com/cloak-labs/cloakui-react-primitives/pull/1)

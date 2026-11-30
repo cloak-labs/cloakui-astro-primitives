@@ -7,8 +7,6 @@ import {
 /** Astro's document navigation uses a native anchor. Honor the configured public origin during SSR. */
 export type LinkProps = BaseLinkProps & {
   prefetch?: boolean | null;
-  scroll?: boolean;
-  replace?: boolean;
 };
 export function createLinkAdapter(
   options: { frontendUrl?: string; cmsOrigins?: readonly string[] } = {},
@@ -24,12 +22,15 @@ export function createLinkAdapter(
   }
 
   return React.forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-    { prefetch: _prefetch, scroll: _scroll, replace: _replace, ...props },
+    { prefetch, ...props },
     ref,
   ) {
     return (
       <BaseLink
         {...props}
+        data-astro-prefetch={
+          prefetch == null ? undefined : prefetch ? "viewport" : "false"
+        }
         href={frontendHref(props.href)}
         ref={ref}
         frontendUrl={options.frontendUrl}

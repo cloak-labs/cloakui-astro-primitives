@@ -1,5 +1,5 @@
-import React, { forwardRef, useContext, useEffect, useRef } from "react";
-import { ImageLoadingContext } from "@cloakui/react-primitives/ImageLoadingContext";
+import React, { forwardRef, useState } from "react";
+import { DeferredImage } from "@cloakui/react-primitives/DeferredImage";
 import {
   ImageFrame,
   type ImageFrameProps,
@@ -12,13 +12,15 @@ export type ImageElementProps = Omit<
   "src"
 > & {
   src: string | { src: string; width: number; height: number };
+  ref?: React.Ref<HTMLImageElement>;
+  onLoadingComplete?: (image: HTMLImageElement) => void;
   quality?: number;
   priority?: boolean;
   preload?: boolean;
   fill?: boolean;
   unoptimized?: boolean;
   blurDataURL?: string;
-  placeholder?: string;
+  placeholder?: "blur" | "empty" | `data:image/${string}`;
 };
 
 export type ImageProps = ImageElementProps &
@@ -45,8 +47,9 @@ export function createImageAdapter({
     preload,
     fill,
     unoptimized,
-    blurDataURL: _blur,
-    placeholder: _placeholder,
+    onLoadingComplete: _onLoadingComplete,
+    blurDataURL,
+    placeholder,
     loading,
     style,
     ...props
@@ -80,6 +83,15 @@ export function createImageAdapter({
                 imageUrl(Math.min(w * scale, 3840)) + " " + scale + "x",
             )
             .join(", ");
+    const placeholderUrl = placeholder === "blur" ? blurDataURL : placeholder;
+    const background = placeholderUrl?.startsWith("data:image/")
+      ? {
+          backgroundImage: "url(" + JSON.stringify(placeholderUrl) + ")",
+          backgroundPosition: style?.objectPosition ?? "center",
+          backgroundRepeat: "no-repeat",
+          backgroundSize: style?.objectFit === "contain" ? "contain" : "cover",
+        }
+      : undefined;
     return {
       props: {
         ...props,
@@ -93,9 +105,12 @@ export function createImageAdapter({
               inset: 0,
               width: "100%",
               height: "100%",
+              ...background,
               ...style,
             }
-          : style,
+          : background
+            ? { ...background, ...style }
+            : style,
         loading: loading ?? (preload || priority ? "eager" : "lazy"),
         decoding: props.decoding ?? "async",
         fetchPriority:
@@ -106,30 +121,28 @@ export function createImageAdapter({
 
   const ImageElement = forwardRef<HTMLImageElement, ImageElementProps>(
     function ImageElement(input, ref) {
-      const { props } = getImageProps(input);
-      const active = useContext(ImageLoadingContext);
-      const seen = useRef(active);
-      useEffect(() => {
-        if (active) seen.current = true;
-      }, [active]);
-      if (active || seen.current || props.loading === "eager")
-        return <img {...props} ref={ref} />;
+      const [loaded, setLoaded] = useState<string>();
+      const source = typeof input.src === "string" ? input.src : input.src.src;
+      const { props } = getImageProps(
+        loaded === source ? { ...input, placeholder: "empty" } : input,
+      );
+      const finish = (event: React.SyntheticEvent<HTMLImageElement>) => {
+        if (input.placeholder && input.placeholder !== "empty")
+          setLoaded(source);
+        (event.type === "error" ? input.onError : input.onLoad)?.(event);
+        if (event.type === "load")
+          input.onLoadingComplete?.(event.currentTarget);
+      };
       return (
-        <>
-          <img
-            {...props}
-            ref={ref}
-            data-deferred-image=""
-            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-            srcSet={undefined}
-            onLoad={undefined}
-            onError={undefined}
-          />
-          <noscript>
-            <style>{"img[data-deferred-image]{display:none}"}</style>
-            <img {...props} />
-          </noscript>
-        </>
+        <DeferredImage
+          ref={ref}
+          eager={
+            !!(input.preload || input.priority || props.loading === "eager")
+          }
+          getFallbackProps={() => props}
+        >
+          <img {...props} ref={ref} onLoad={finish} onError={finish} />
+        </DeferredImage>
       );
     },
   );

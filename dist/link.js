@@ -11,7 +11,7 @@ export function createLinkAdapter(options = {}) {
         }
         return href;
     }
-    return React.forwardRef(function Link({ prefetch: _prefetch, scroll: _scroll, replace: _replace, ...props }, ref) {
-        return (_jsx(BaseLink, { ...props, href: frontendHref(props.href), ref: ref, frontendUrl: options.frontendUrl }));
+    return React.forwardRef(function Link({ prefetch, ...props }, ref) {
+        return (_jsx(BaseLink, { ...props, "data-astro-prefetch": prefetch == null ? undefined : prefetch ? "viewport" : "false", href: frontendHref(props.href), ref: ref, frontendUrl: options.frontendUrl }));
     });
 }

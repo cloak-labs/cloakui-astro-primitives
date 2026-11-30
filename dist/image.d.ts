@@ -7,13 +7,15 @@ export type ImageElementProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, 
         width: number;
         height: number;
     };
+    ref?: React.Ref<HTMLImageElement>;
+    onLoadingComplete?: (image: HTMLImageElement) => void;
     quality?: number;
     priority?: boolean;
     preload?: boolean;
     fill?: boolean;
     unoptimized?: boolean;
     blurDataURL?: string;
-    placeholder?: string;
+    placeholder?: "blur" | "empty" | `data:image/${string}`;
 };
 export type ImageProps = ImageElementProps & Omit<ImageFrameProps, "children" | "linkComponent">;
 /** Build image elements for an Astro image endpoint using the host application's remote image policy. */
@@ -23,7 +25,7 @@ export declare function createImageAdapter({ shouldOptimize, linkComponent, endp
     endpoint?: string;
     formatUrl?: (src: string, width: number, quality: number) => string;
 }): {
-    getImageProps: ({ src, width, height, quality, priority, preload, fill, unoptimized, blurDataURL: _blur, placeholder: _placeholder, loading, style, ...props }: ImageElementProps) => {
+    getImageProps: ({ src, width, height, quality, priority, preload, fill, unoptimized, onLoadingComplete: _onLoadingComplete, blurDataURL, placeholder, loading, style, ...props }: ImageElementProps) => {
         props: {
             children?: React.ReactNode | undefined;
             dangerouslySetInnerHTML?: {
@@ -309,6 +311,7 @@ export declare function createImageAdapter({ shouldOptimize, linkComponent, endp
             referrerPolicy?: React.HTMLAttributeReferrerPolicy | undefined;
             sizes?: string | undefined;
             useMap?: string | undefined;
+            ref?: React.Ref<HTMLImageElement>;
             src: string;
             srcSet: string | undefined;
             width: number | undefined;
@@ -319,32 +322,6 @@ export declare function createImageAdapter({ shouldOptimize, linkComponent, endp
             fetchPriority: "auto" | "high" | "low" | undefined;
         };
     };
-    Image: React.ForwardRefExoticComponent<Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> & {
-        src: string | {
-            src: string;
-            width: number;
-            height: number;
-        };
-        quality?: number;
-        priority?: boolean;
-        preload?: boolean;
-        fill?: boolean;
-        unoptimized?: boolean;
-        blurDataURL?: string;
-        placeholder?: string;
-    } & Omit<ImageFrameProps, "children" | "linkComponent"> & React.RefAttributes<HTMLImageElement>>;
-    ImageElement: React.ForwardRefExoticComponent<Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> & {
-        src: string | {
-            src: string;
-            width: number;
-            height: number;
-        };
-        quality?: number;
-        priority?: boolean;
-        preload?: boolean;
-        fill?: boolean;
-        unoptimized?: boolean;
-        blurDataURL?: string;
-        placeholder?: string;
-    } & React.RefAttributes<HTMLImageElement>>;
+    Image: React.ForwardRefExoticComponent<Omit<ImageProps, "ref"> & React.RefAttributes<HTMLImageElement>>;
+    ImageElement: React.ForwardRefExoticComponent<Omit<ImageElementProps, "ref"> & React.RefAttributes<HTMLImageElement>>;
 };
