@@ -1,6 +1,6 @@
 # @cloakui/astro-primitives
 
-Image, link and navigation adapters for React components used in Astro. The package decorates CloakUI’s shared React primitives and works with Astro’s server renderer and hydrated islands.
+Image, link and navigation adapters for React components used in Astro. The image and lazy React component exports reuse the portable implementations in `@cloakui/react-primitives`. Astro supplies its document navigation, island pathname context and image URL formatter.
 
 | Export            | Use                                                                                                                               |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
